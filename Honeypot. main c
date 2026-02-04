@@ -1,0 +1,83 @@
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+
+#define API_KEY "HACKATHON_HCL_GUVI_2026"
+
+/* ---------- API KEY VALIDATION ---------- */
+int validateApiKey(char key[]) {
+    return strcmp(key, API_KEY) == 0;
+}
+
+/* ---------- SCAM DETECTION ---------- */
+int isScam(char msg[]) {
+    const char *keywords[] = {
+        "win", "prize", "urgent", "lottery",
+        "click", "verify", "bank", "otp", "upi"
+    };
+
+    for (int i = 0; i < 9; i++) {
+        if (strstr(msg, keywords[i]) != NULL) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* ---------- AI AGENT (SIMULATED) ---------- */
+void aiAgentExtract(char msg[], char bank[], char upi[], char link[]) {
+
+    if (strstr(msg, "account") != NULL)
+        strcpy(bank, "1234567890");
+
+    if (strstr(msg, "upi") != NULL)
+        strcpy(upi, "scammer@upi");
+
+    if (strstr(msg, "http") != NULL)
+        strcpy(link, "http://fake-phishing-link.com");
+}
+
+/* ---------- MAIN API HANDLER ---------- */
+int main() {
+
+    char inputApiKey[50];
+    char message[300];
+
+    printf("Enter API Key: ");
+    scanf("%s", inputApiKey);
+    getchar(); // clear buffer
+
+    if (!validateApiKey(inputApiKey)) {
+        printf("{\"error\": \"Invalid API Key\"}\n");
+        return 0;
+    }
+
+    printf("Incoming Scam Message: ");
+    fgets(message, sizeof(message), stdin);
+
+    int scamDetected = isScam(message);
+
+    char bank[50] = "Not Found";
+    char upi[50] = "Not Found";
+    char link[100] = "Not Found";
+
+    if (scamDetected) {
+        aiAgentExtract(message, bank, upi, link);
+    }
+
+    /* ---------- JSON RESPONSE ---------- */
+    printf("\n{\n");
+    printf("  \"scam_detected\": %s,\n", scamDetected ? "true" : "false");
+    printf("  \"agent_engaged\": %s,\n", scamDetected ? "true" : "false");
+    printf("  \"engagement_metrics\": {\n");
+    printf("    \"conversation_turns\": %d\n", scamDetected ? 3 : 1);
+    printf("  },\n");
+    printf("  \"extracted_intelligence\": {\n");
+    printf("    \"bank_account\": \"%s\",\n", bank);
+    printf("    \"upi_id\": \"%s\",\n", upi);
+    printf("    \"phishing_link\": \"%s\"\n", link);
+    printf("  }\n");
+    printf("}\n");
+
+    return 0;
+}
